@@ -3,16 +3,14 @@ name: ZAP Baseline Scan (Manual)
 on:
   workflow_dispatch:
     inputs:
-      target_url:
-        description: 'Target URL of the Platform Services Registry instance'
-        required: true
-        type: string
-      fail_on_warn:
-        description: 'Fail the workflow if warnings are found'
-        required: false
-        default: false
-        type: boolean
-
+      url:
+        type: choice
+        description: The Target URL
+        options:
+        - https://dev-pltsvc.apps.silver.devops.gov.bc.ca
+        - https://test-pltsvc.apps.silver.devops.gov.bc.ca
+        - https://pltsvc.apps.silver.devops.gov.bc.ca
+        - https://registry.developer.gov.bc.ca
 permissions:
   contents: read
 
