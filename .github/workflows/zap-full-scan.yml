@@ -1,0 +1,49 @@
+name: ZAP Full Scan (Manual)
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_url:
+        description: 'Target URL of the Platform Services Registry instance (e.g., dev/test)'
+        required: true
+        type: string
+      fail_on_warn:
+        description: 'Fail the workflow if warnings are found'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  zap_scan:
+    name: Run OWASP ZAP Full Scan
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run ZAP Full Scan
+        uses: zaproxy/action-full-scan@v0.12.0
+        with:
+          target: ${{ inputs.target_url }}
+          # Disable creating a GitHub issue with the results
+          allow_issue_writing: false
+          # Output formats (HTML, JSON, and Markdown) saved to the workspace
+          artifact_name: 'zap-full-scan-report'
+          fail_action: ${{ inputs.fail_on_warn }}
+          # Optional: add custom ZAP CLI options (e.g., ajax spider or rules config)
+          # cmd_options: '-a -j'
+
+      - name: Upload ZAP Scan Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zap-full-scan-reports
+          path: |
+            report_html.html
+            report_json.json
+            report_md.md
+          retention-days: 30
