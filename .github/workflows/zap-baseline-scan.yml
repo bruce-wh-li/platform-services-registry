@@ -1,0 +1,46 @@
+name: ZAP Baseline Scan (Manual)
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_url:
+        description: 'Target URL of the Platform Services Registry instance'
+        required: true
+        type: string
+      fail_on_warn:
+        description: 'Fail the workflow if warnings are found'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  zap_baseline_scan:
+    name: Run OWASP ZAP Baseline Scan
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run ZAP Baseline Scan
+        uses: zaproxy/action-baseline@v0.14.0
+        with:
+          target: ${{ inputs.target_url }}
+          allow_issue_writing: false
+          fail_action: ${{ inputs.fail_on_warn }}
+          # Optional: add custom ZAP CLI options (e.g., '-a' to include alpha passive rules, '-j' for Ajax Spider)
+          # cmd_options: '-a'
+
+      - name: Upload ZAP Baseline Scan Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zap-baseline-scan-reports
+          path: |
+            report_html.html
+            report_json.json
+            report_md.md
+          retention-days: 30
