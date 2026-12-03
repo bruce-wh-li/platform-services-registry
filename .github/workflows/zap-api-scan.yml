@@ -1,0 +1,56 @@
+name: ZAP API Scan (Manual)
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_api_spec:
+        description: 'URL to the OpenAPI/Swagger, GraphQL, or SOAP schema (or relative repo path)'
+        required: true
+        type: string
+      api_format:
+        description: 'API definition format'
+        required: true
+        default: 'openapi'
+        type: choice
+        options:
+          - openapi
+          - soap
+          - graphql
+      fail_on_warn:
+        description: 'Fail the workflow if warnings are found'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  zap_api_scan:
+    name: Run OWASP ZAP API Scan
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run ZAP API Scan
+        uses: zaproxy/action-api-scan@v0.9.0
+        with:
+          target: ${{ inputs.target_api_spec }}
+          format: ${{ inputs.api_format }}
+          allow_issue_writing: false
+          fail_action: ${{ inputs.fail_on_warn }}
+          # Optional: override the host in the OpenAPI spec with -O (e.g., '-O https://dev-api.example.com')
+          # cmd_options: '-a'
+
+      - name: Upload ZAP API Scan Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zap-api-scan-reports
+          path: |
+            report_html.html
+            report_json.json
+            report_md.md
+          retention-days: 30
