@@ -1,0 +1,35 @@
+name: SonarQube Scan
+
+on:
+  workflow_dispatch:
+    inputs:
+      scan_scope:
+        description: 'Directories to scan (comma-separated)'
+        required: false
+        default: 'app,maintenance,sandbox,testing,tools'
+        type: string
+
+jobs:
+  sonarqube:
+    name: SonarQube Analysis
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          # Full git history is required so SonarQube can compute blame/new code accurately
+          fetch-depth: 0
+
+      - name: SonarQube Scan
+        uses: SonarSource/sonarqube-scan-action@v4
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+        with:
+          args: >
+            -Dsonar.projectKey=bruce-wh-li_platform-services-registry
+            -Dsonar.sources=app,maintenance,sandbox,testing,tools
+            -Dsonar.exclusions=**/node_modules/**,**/__pycache__/**,**/dist/**,**/build/**,**/*.test.*,**/*.spec.*
+            -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info
+            -Dsonar.python.coverage.reportPaths=coverage.xml
